@@ -1,43 +1,50 @@
 import React from 'react'
 import './App.css'
-import { http, createConfig } from 'wagmi'
-import { base, mainnet, optimism } from 'wagmi/chains'
-import { injected, metaMask, safe, walletConnect } from 'wagmi/connectors'
+import { http, createConfig, WagmiProvider, useConnect } from 'wagmi'
+import { base, mainnet } from 'wagmi/chains'
+import { injected } from 'wagmi/connectors'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-
-const projectId = '<WALLETCONNECT_PROJECT_ID>'
+const queryClient = new QueryClient()
 
 export const config = createConfig({
-  chains: [mainnet, base],
-  connectors: [
-    injected(),
-  
-  ],
+  chains: [mainnet],
+  connectors: [injected()],
   transports: {
     [mainnet.id]: http(),
-    
   },
 })
 
-const App = () => {
+const App = () => { 
   return (
     <WagmiProvider config={config}>
-      <QueryClientProvider client={queryClient}> 
-        <WalletConnector/>
-        <EthSend/>
-    </QueryClientProvider>
-    </WagmiProvider>  
+      <QueryClientProvider client={queryClient}>
+        <WalletConnector />
+        <EthSend />
+      </QueryClientProvider>
+    </WagmiProvider>
   )
 }
 
-
-const WalletConnector = () =>{
-    return (
-      
-    )
+const WalletConnector = () => {
+  const { connectors, connect } = useConnect()
+  return (
+    <div>
+      {connectors.map((connector) => (
+        <button key={connector.uid} onClick={() => connect({ connector })}>
+          {connector.name}
+        </button>
+      ))}
+    </div>
+  )
 }
 
+const EthSend = () => {
+  return (
+    <div>
+      <button>Send 0.1 Eth</button>
+    </div>
+  )
+}
 
-
-
-export default App
+export default App;
